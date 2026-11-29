@@ -1,0 +1,20 @@
+name: iOS Swift package
+on:
+  push:
+    branches: [main]
+    paths: ['ios/**', 'LICENSE', 'COPYRIGHT.md', '.github/workflows/ios.yml']
+  pull_request:
+    paths: ['ios/**', 'LICENSE', 'COPYRIGHT.md', '.github/workflows/ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test
+      - run: xcodebuild -scheme MidlandPTT -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
