@@ -32,3 +32,11 @@ The public properties characteristicReport, readCount and pollPairDetected expos
 The physical device properties are confirmed. Read-based PTT is a hypothesis under test, not a proven implementation. Android RFCOMM support is unchanged by this finding. The earlier static analysis remains relevant but does not substitute for hardware evidence.
 
 Source development reference: [RCForb diagnostic commit](https://github.com/Craig-M-M9XDT/RCForb-Midland-Dual-Mic/commit/aed463542984d9137a04fb08af54106004e70e26).
+
+## Physical test follow-up — registration and notification rejection
+
+The iPhone diagnostic confirmed successful ATT writes and repeated reads, but a GAIA application-level response of `00 0A C0 01 07` after writing `00 0A 40 01 0B`. The meaning of status 07 for this device is not established. Data characteristic reads returned empty; no fresh PTT events were recorded. A later descriptor discovery showed CCCD 2902 on response characteristic 00001102, despite properties 0x02 (read only). Calling CoreBluetooth setNotifyValue(true) returned “The request is not supported.” This confirms that the presence of a CCCD alone does not establish usable notification support. Apple documents that direct writes to CCCD are not supported by its public CoreBluetooth API: https://developer.apple.com/documentation/corebluetooth/cbperipheral/writevalue(_:for:).
+
+The read fallback remains diagnostic-only. Do not treat write completion as registration acceptance or use polled state to key RF. Next validation: compare the current official CBTalk app on the same iPhone and microphone, record pairing state, firmware version/model if available, and check whether a fresh standard pairing changes advertised properties. No hardware PTT compatibility claim is made.
+
+Test app reference: https://github.com/Craig-M-M9XDT/RCForb-Midland-Dual-Mic/commit/46c9a02a679d0b219b84dbcc54001e39ca081e5c
