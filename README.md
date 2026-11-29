@@ -6,6 +6,10 @@ Independent Midland Dual Mike Bluetooth PTT and audio integration for Android an
 
 ## Developer packages
 
+Read the [complete developer integration guide](DEVELOPER-GUIDE.md) for the wire protocol, source entry points, host integration and testing requirements.
+
+Direct branches: [Android](https://github.com/Craig-M-M9XDT/M9XDT-MidlandPTT/tree/android) · [iOS](https://github.com/Craig-M-M9XDT/M9XDT-MidlandPTT/tree/ios).
+
 | Platform | Source | Build |
 | --- | --- | --- |
 | Android | [Kotlin library](android/) | JDK 17, Gradle 8.9, SDK 35; API 26+ |
