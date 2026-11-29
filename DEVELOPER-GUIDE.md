@@ -52,3 +52,7 @@ MidlandAudio.prepare(), select(id), test() offer local HFP testing; close() rele
 
 ## Licence
 GPL-3.0-only applies to this standalone integration to the extent rights are held. Retain required notices and comply with the licence when distributing a combined work. Proprietary integration needs separate permission where GPL obligations are incompatible. Contact Craig M (M9XDT) for discussion. No endorsement by Midland, RemoteHams, FLEX or third-party app developers is implied.
+
+## Physical iPhone discovery update (29 November 2026)
+
+See [Dual Mike hardware findings](ios/HARDWARE-FINDINGS.md). The tested unit exposes write-only command, read-only response and read/write data characteristics, with no GAIA notification flags. The original notification-only assumption was incorrect for this device. An experimental polling fallback is included; it does not enable live PTT callbacks or set verified. The event mechanism is not yet established.

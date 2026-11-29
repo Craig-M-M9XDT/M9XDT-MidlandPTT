@@ -8,3 +8,7 @@ MidlandGAIA decodes GATT; MidlandBluetooth discovers and subscribes, then report
 Register 00 0A 40 01 0B; notification 00 0A 40 03 0B 40 event; normal 72/73, reversed 70/71. See source for characteristic UUIDs. Static research, not live captures.
 
 For proprietary distribution request separate permission. GPL alone does not allow proprietary linking; check App Store terms before distribution.
+
+## Physical device discovery update
+
+See [hardware findings](HARDWARE-FINDINGS.md). One tested DUALMIKE advertises read/write GAIA characteristics, not notifications. The new read-polling fallback is diagnostic-only; do not use its pressed or pollPairDetected state for RF PTT. Only the notification path exposes live edge callbacks. Hardware event validation remains pending.
