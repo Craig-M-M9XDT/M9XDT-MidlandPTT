@@ -12,3 +12,8 @@ Retrieve original owner-supplied CBTalk Android 2.3.3 APK and iOS 2.1.8 IPA if n
 
 ## Acceptance criteria
 Build/test exact commit on both platforms. Verify physical press and release repeatedly, including short/long holds, lost link, route changes, reconnect, and missed release. No live TX exposure until this evidence exists; host owns server interlocks. Log exact firmware/HW, transport, ACK and packet evidence with limitations. Retain GPL and attribution. No unsupported compatibility claims or release claims. Update developer guide and consumer handover after each verified result.
+
+## Follow-up on main 853d34e
+- The standalone iOS notification path previously became eligible to forward PTT edges on ATT write completion. It now requires a zero GAIA registration ACK and completion of the write path. A rejection is latched for the connection. A matching ACK notification may arrive before the ATT callback. Matching polled ACKs are shown for diagnostics and polling still never calls onEdge.
+- The consumer's original descriptor and notification compatibility probe already failed on the physical DUALMIKE. The standalone library keeps its existing subscription setup and polling. The status 0x07 meaning and an interoperable initialization sequence remain unverified. The original CBTalk binaries were absent from the workspace.
+- The iOS package-root branch has the same code and tests on its companion task branch. The Android RFCOMM implementation remains the comparison baseline.
