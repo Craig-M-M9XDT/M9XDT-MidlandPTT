@@ -1,23 +1,10 @@
-# M9XDT MidlandPTT
+# M9XDT Midland PTT — Android
+Standalone Kotlin library for Midland Dual Mike integration. GPL-3.0-only. See COPYRIGHT.md and LICENSE. Original project: Craig M (M9XDT), 29 November 2026.
 
-Independent Midland Dual Mike Bluetooth PTT and audio integration for Android and iOS, initiated and directed by **Craig M (M9XDT)** on 29 November 2026.
+Build with JDK 17, Gradle 8.9 and Android SDK 35: `gradle :midland:testDebugUnitTest :midland:assembleDebug`. Min API 26. Compose runtime is used for observable state. Import com.m9xdt.midland and com.m9xdt.midland.audio. No RCForb networking, codecs or credentials included.
 
-**GPL-3.0-only.** Copyright (C) 2026 Craig M (M9XDT), to the extent rights are held. See [LICENSE](LICENSE) and [COPYRIGHT.md](COPYRIGHT.md) for terms, provenance and attribution. No proprietary linking exception is granted. Contact the project owner for separate licensing.
+Pair one Midland, enable Calls, close CBTalk, request RECORD_AUDIO and (API 31+) BLUETOOTH_CONNECT. Instantiate controllers on main thread. onLink selects MidlandAudioRoute; onUnlink closes it; onLoss disarms and releases host TX. Host must verify actual AudioRecord/AudioTrack routes, station authorization, server grant, PTT ownership, microphone permission and foreground state. Test down/up without TX, explicitly arm only when ready, disarm on route/focus loss and disconnect on pause. A server-side timeout is essential. Legacy SCO API 26–30 and modern communication API 31+ are experimental; test on authorized dummy-load station. No physical validation.
 
-## Developer packages
+RFCOMM SPP 00001101-0000-1000-8000-00805F9B34FB. Registration FF 01 00 01 00 0A 40 01 0B; notification vendor 000A, command 4003, payload 0B 40 event. Normal 72/73, reversed 70/71. Static research, not live captures.
 
-| Platform | Source | Build |
-| --- | --- | --- |
-| Android | [Kotlin library](android/) | JDK 17, Gradle 8.9, SDK 35; API 26+ |
-| iOS | [Swift package](ios/) | Swift 5.9+, iOS 16+ |
-
-Android: `cd android && gradle :midland:testDebugUnitTest :midland:assembleDebug`.
-iOS: `cd ios && swift test` on macOS, or add the local package in Xcode.
-
-Both packages contain protocol parsing, Bluetooth PTT handling and platform-specific audio routing or diagnostics. The host application must implement safe PTT ownership, radio permission, verified audio routing, release on failure and server-side transmission timeout. Hardware validation remains outstanding.
-
-## Provenance
-
-Imported from the [original standalone integration extraction](https://github.com/Craig-M-M9XDT/RCForb-Midland-Dual-Mic/commit/81e279988f4c0cce605e76ac8aa411b51fa82dd7), retaining the source code, tests and notices. The earlier [Android extraction](https://github.com/Craig-M-M9XDT/RCForb-Midland-Dual-Mic/commit/b3e7fa2af73dd952c0a163f46b48eda624a3b27c) and [iOS extraction](https://github.com/Craig-M-M9XDT/RCForb-Midland-Dual-Mic/commit/5752b44cd63af5f6b50d1507edfaf1274ecbaf86) both passed their respective CI builds. This repository has independent history beginning with its own initial commit; previous development history remains in the linked source repository. No RCForb application, Midland binaries or decompiled proprietary source are included.
-
-Independent project; not endorsed by Midland or RemoteHams. See the platform READMEs for limitations and protocol details.
+For closed-source distribution, request a separate licence; GPLv3 does not grant a proprietary linking exception.

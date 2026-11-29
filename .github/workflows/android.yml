@@ -1,10 +1,10 @@
 name: Android library
 on:
   push:
-    branches: [main]
-    paths: ['android/**', 'LICENSE', 'COPYRIGHT.md', '.github/workflows/android.yml']
+    branches: [android]
+    paths: ['LICENSE', 'COPYRIGHT.md', '.github/workflows/android.yml']
   pull_request:
-    paths: ['android/**', 'LICENSE', 'COPYRIGHT.md', '.github/workflows/android.yml']
+    paths: ['LICENSE', 'COPYRIGHT.md', '.github/workflows/android.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,12 +20,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - run: gradle -p android :midland:testDebugUnitTest :midland:assembleDebug
+      - run: gradle :midland:testDebugUnitTest :midland:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: M9XDT-MidlandPTT-Android
           path: |
-            android/midland/build/outputs/aar/*.aar
+            midland/build/outputs/aar/*.aar
             LICENSE
             COPYRIGHT.md
           if-no-files-found: error
