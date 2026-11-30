@@ -7,6 +7,61 @@ import Foundation
 final class MidlandGAIATests: XCTestCase {
     func frame(_ event: UInt8) -> Data { Data([0,10,64,3,11,64,event]) }
     func testSubscribe() { XCTAssertEqual(MidlandGAIA.subscribe, Data([0,10,64,1,11])) }
+    func testRegistrationAcknowledgement() {
+        XCTAssertEqual(MidlandGAIA.registrationAcknowledgement(Data([0,10,192,1,7])), 7)
+        XCTAssertEqual(MidlandGAIA.registrationAcknowledgement(Data([0,10,192,1,0,11])), 0)
+        XCTAssertNil(MidlandGAIA.registrationAcknowledgement(Data([0,10,192,1])))
+        XCTAssertNil(MidlandGAIA.registrationAcknowledgement(Data([0,9,192,1,0])))
+        XCTAssertNil(MidlandGAIA.registrationAcknowledgement(MidlandGAIA.subscribe))
+        XCTAssertNil(MidlandGAIA.registrationAcknowledgement(frame(0x72)))
+    }
+    func testRegistrationGateRequiresTransportAndNotificationAck() {
+        var gate = RegistrationGate()
+        gate.observe(0, fromNotification: true)
+        XCTAssertFalse(gate.canEmitEdges)
+        gate.begin()
+        gate.observe(0, fromNotification: true)
+        XCTAssertFalse(gate.canEmitEdges)
+        gate.completeTransport()
+        XCTAssertTrue(gate.canEmitEdges)
+    }
+    func testRegistrationGateMissingOrPolledAck() {
+        var gate = RegistrationGate()
+        gate.begin()
+        gate.completeTransport()
+        XCTAssertFalse(gate.canEmitEdges)
+        gate.observe(0, fromNotification: false)
+        XCTAssertFalse(gate.canEmitEdges)
+        gate.observe(0, fromNotification: true)
+        XCTAssertTrue(gate.canEmitEdges)
+    }
+    func testRegistrationRejectionIsStickyUntilNewSession() {
+        var gate = RegistrationGate()
+        gate.begin()
+        gate.completeTransport()
+        gate.observe(0, fromNotification: true)
+        XCTAssertTrue(gate.canEmitEdges)
+        gate.observe(7, fromNotification: false)
+        XCTAssertFalse(gate.canEmitEdges)
+        gate.observe(0, fromNotification: true)
+        XCTAssertEqual(gate.rejection, 7)
+        XCTAssertFalse(gate.canEmitEdges)
+        gate.begin()
+        XCTAssertNil(gate.rejection)
+        XCTAssertFalse(gate.canEmitEdges)
+        gate.completeTransport()
+        gate.observe(0, fromNotification: true)
+        XCTAssertTrue(gate.canEmitEdges)
+    }
+    func testRejectedRegistrationCannotBeRescuedByLateAck() {
+        var gate = RegistrationGate()
+        gate.begin()
+        gate.observe(7, fromNotification: true)
+        gate.completeTransport()
+        gate.observe(0, fromNotification: true)
+        XCTAssertFalse(gate.canEmitEdges)
+        XCTAssertEqual(gate.rejection, 7)
+    }
     func testNormal() {
         XCTAssertEqual(MidlandGAIA.edge(frame(0x72)), .down)
         XCTAssertEqual(MidlandGAIA.edge(frame(0x73)), .up)
@@ -22,29 +77,5 @@ final class MidlandGAIATests: XCTestCase {
         XCTAssertNil(MidlandGAIA.edge(Data([0,10,192,3,11,64,114])))
         XCTAssertNil(MidlandGAIA.edge(Data([0,10,64,3,11,114])))
         XCTAssertNil(MidlandGAIA.edge(frame(0xff)))
-    }
-
-    func testRegistrationAcknowledgement() {
-        XCTAssertEqual(MidlandGAIA.registrationAcknowledgement(Data([0, 10, 192, 1, 7])), 7)
-        XCTAssertEqual(MidlandGAIA.registrationAcknowledgement(Data([0, 10, 192, 1, 0])), 0)
-        XCTAssertNil(MidlandGAIA.registrationAcknowledgement(Data([0, 10, 192, 1])))
-        XCTAssertNil(MidlandGAIA.registrationAcknowledgement(Data([0, 9, 192, 1, 0])))
-        XCTAssertNil(MidlandGAIA.registrationAcknowledgement(MidlandGAIA.subscribe))
-    }
-
-    func testRegistrationRejectionStaysInForceForConnection() {
-        var registration = MidlandGAIA.Registration()
-        XCTAssertFalse(registration.acceptsEvents)
-        XCTAssertTrue(registration.observe(7))
-        XCTAssertFalse(registration.observe(0))
-        XCTAssertEqual(registration.status, 7)
-        XCTAssertFalse(registration.acceptsEvents)
-
-        registration = MidlandGAIA.Registration()
-        XCTAssertTrue(registration.observe(0))
-        XCTAssertTrue(registration.acceptsEvents)
-        XCTAssertFalse(registration.observe(0))
-        XCTAssertTrue(registration.observe(7))
-        XCTAssertFalse(registration.acceptsEvents)
     }
 }
