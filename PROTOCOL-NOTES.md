@@ -44,3 +44,15 @@ Handle fragmented/coalesced serial frames; confirm actual communication audio ro
 The standalone implementation is GPL-3.0-only as documented in COPYRIGHT.md; upstream RCForb's declared MIT licence is distinct. No additional licence for copying standalone code into proprietary apps is granted here. Independently implementing protocol observations is distinct from copying the library. Contact Craig for a separate licensing discussion if needed.
 
 Host applications own TX permission, verified audio route, explicit arming, server grant, and fail-safe release on disconnect/focus/route loss. Test with RF disabled first and with an authorized dummy-load station for live validation.
+
+## CBTalk 2.1.8 iOS static re-verification — 30 November 2026
+
+Original owner-supplied IPA SHA256 6fbe1a94fd2e54b74237a5e7f86ae4889272b5ad39a12a3155df540cad5b2665 and APK SHA256 039e5207ff1756dce71d3939682fe2d1572bde9f15bcacf3819a06caa777ff8a matched the archived records. iOS Mach-O ARM64 method metadata and Objective-C selector stubs were independently mapped to call sites. These are static observations, not hardware traces; no binary or disassembled code is published.
+
+- CTE_DeviceManager class selection (0x1000ae1a8) maps exact uppercased peripheral names DUALMIKE and CBTALK to CTE_CBTalk; PTT-DUAL and DUALHEADSET have other classes.
+- CTE_CBTalk coreServicesLoaded (0x100032604) requires battery, data, command and response characteristic references to be present.
+- Base characteristic-discovery callback (0x100064328) explicitly requests response notification, requests other notification/indication subscriptions when advertised, and initiates descriptor discovery. Once coreServicesLoaded succeeds it calls activateGATT (0x100064650); no wait for descriptor or subscription callbacks on that path.
+- Descriptor completion (0x100064790) calls readValueForCharacteristic; notification state callback (0x1000647a8) is empty in the base implementation. The prior consumer diagnostic instead waits for descriptor and subscription completion and polls later.
+- CTE_CBTalk activateGATT (0x1000353c0) calls superclass activateGATT first (0x100035404), which constructs user-action registration 4001/0B (0x100063948). Additional device-specific settings/getter calls follow, not precede, that activation call. This does not rule out earlier initialization elsewhere in the application.
+- Base writeCommand (0x100063e08) uses writeValue:forCharacteristic:type: with type 0 (with response). Its ACK queue advancement is separate from ATT completion. The base setup-complete flag is also set asynchronously; it is not proof of successful physical registration. Corrected method address: parseCommand is 0x100065608; 0x100064de0 is getterFor.
+- Next bounded experiment: compare current delayed registration with registration immediately after discovery of the four required characteristics, record notification and descriptor callbacks and reads with monotonic timestamps. Use only the already identified registration command, no guessed configuration or unlock writes. Keep experimental events diagnostic-only. A live trace on the same microphone remains the decisive test.
