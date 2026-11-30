@@ -41,7 +41,7 @@ The read fallback remains diagnostic-only. Do not treat write completion as regi
 
 Test app reference: https://github.com/Craig-M-M9XDT/RCForb-Midland-Dual-Mic/commit/46c9a02a679d0b219b84dbcc54001e39ca081e5c
 
- 
+
 ## Independent protocol cross-check — 30 November 2026
 
 The publicly accessible CSR 2015 Gaia.java reference identifies vendor 000A, notification registration 4001, event notification 4003, ACK flag 8000 and USER_ACTION event ordinal 11 (0B). Its Status enumeration covers 00 through 06: 02 is the generic authentication rejection, 06 is incorrect state; 07 is outside that reference. It is not established that Midland uses exactly this status table. Do not label 07 as an authentication error or as a specific Midland condition without matching evidence. Reference: https://github.com/qiu-yongheng/FastBleTool/blob/master/gaiaLibraryforEclipse/src/main/java/com/csr/gaia/library/Gaia.java (enum Status and EventId). This is protocol-reference evidence only; no third-party implementation code has been imported.

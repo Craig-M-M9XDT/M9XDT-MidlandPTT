@@ -31,7 +31,7 @@ public enum MidlandGAIA {
     }
 }
 
- 
+
 /// Per-connection state. Polling can report failure but cannot authorize events.
 struct RegistrationGate {
     private(set) var started = false

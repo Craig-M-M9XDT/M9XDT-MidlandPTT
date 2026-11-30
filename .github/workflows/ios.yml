@@ -16,5 +16,7 @@ jobs:
         working-directory: ios
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - run: swift test
       - run: xcodebuild -scheme MidlandPTT -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
