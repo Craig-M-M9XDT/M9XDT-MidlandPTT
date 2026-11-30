@@ -86,7 +86,7 @@ struct MidlandDiagnosticView: View {
 }
 ```
 
-Use this sample with the registration guard revision in [draft PR #2](https://github.com/Craig-M-M9XDT/M9XDT-MidlandPTT/pull/2) or a later revision that includes it. That revision adds the public `registrationStatus` property. On the tested HW 2.0 / firmware 1.1.5 unit, iOS received status `0x07` and no usable GAIA notification stream. Treat it as a diagnostic result. The device can appear independently as an audio route. See [iOS integration](#ios-integration) for the host's responsibilities.
+Use a package revision that includes the public `registrationStatus` property. On the tested HW 2.0 / firmware 1.1.5 unit, iOS received status `0x07` and no usable GAIA notification stream. Treat it as a diagnostic result. The device can appear independently as an audio route. See [iOS integration](#ios-integration) for the host's responsibilities.
 
 ## Protocol reference
 The transport differences were independently implemented using static analysis of CBTalk Android 2.3.3 and iOS 2.1.8 application binaries. Values below are reconstructed test vectors, not live packet captures.
