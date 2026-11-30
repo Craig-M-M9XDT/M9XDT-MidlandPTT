@@ -19,3 +19,6 @@ Build/test exact commit on both platforms. Verify physical press and release rep
 - The iOS package-root branch has the same code and tests on its companion task branch. The Android RFCOMM implementation remains the comparison baseline.
 - Swift tests and Xcode simulator builds passed on canonical iOS commit f97c8ced63cb and package-root commit ce201aef9929a (Actions runs 46284434812 and 46284434937). The same six Swift tests also passed in each Linux checkout. No physical PTT result was obtained.
 - Actions run 46284652693 passed standalone Android unit tests and library assembly at commit 48e64f8522e99f0dc302f1a6520aacd6cce75102. Downloaded artifact 15318893672 and verified the AAR opens with its Android manifest and classes.jar. The AAR bytes match the previously verified Android package-root artifact 15313075323. No Android source changes were needed.
+
+## Host app onboarding
+- Added Android source-module and iOS local-package setup, host permissions, and diagnostic UI wiring to the developer guide. The examples stop at connection and observation. The host still owns verified audio routing, explicit arming, and TX authorization. The iOS example targets the pending registration-guard revision.

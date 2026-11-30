@@ -7,6 +7,87 @@ Copyright (C) 2026 Craig M (M9XDT) — GPL-3.0-only. See LICENSE and COPYRIGHT.m
 - These are integration components, not complete radio clients. No RemoteHams or FLEX network protocol, credentials, proprietary binaries or decompiled source are included.
 - Build and test source first. Physical device verification is outstanding.
 
+## Android app quick start
+
+Use the source module so Gradle resolves the library dependencies. Pin this repository to a reviewed commit under `vendor/M9XDT-MidlandPTT` in your app's Gradle root. The Android module lives at `android/midland` on main and at `midland` on the Android package-root branch. The reference build uses Gradle 8.9, Android Gradle Plugin 8.7.3, Kotlin 2.0.21, JDK 17 and SDK 35. The Android library supports API 26 and later. Align plugin versions across the build if your app already loads AGP or Kotlin.
+
+In the host's `settings.gradle.kts`, after its existing plugin and repository configuration:
+
+```kotlin
+include(":midland")
+project(":midland").projectDir = file("vendor/M9XDT-MidlandPTT/android/midland")
+```
+
+In the host app module:
+
+```kotlin
+dependencies {
+    implementation(project(":midland"))
+}
+```
+
+If you use the CI AAR directly, add a file dependency and declare dependencies yourself. The AAR has no published dependency metadata. Use the Compose BOM and Compose Runtime plus AndroidX Annotation versions declared in [the library build file](android/midland/build.gradle.kts).
+
+The library manifest supplies Bluetooth and audio declarations. Your app must request `BLUETOOTH_CONNECT` on Android 12 and later, and `RECORD_AUDIO` when it needs microphone capture. Pair one matching Dual Mike in system Bluetooth settings. The controller looks up bonded devices and requires exactly one matching name.
+
+Create one controller in the host UI's lifecycle, on the main thread. This diagnostic wiring is suitable for checking reception of a physical press and release:
+
+```kotlin
+import android.content.Context
+import com.m9xdt.midland.MidlandPttController
+
+fun createMidlandDiagnostic(context: Context): MidlandPttController =
+    MidlandPttController(
+        context = context.applicationContext,
+        start = { false },
+        stop = {},
+        onLink = { _, _ -> },
+        onUnlink = {},
+    )
+```
+
+When visible and focused, call `setForeground(true)`. On an explicit Connect action after permission is granted, call `connect()`. Show `status` and `verified` in the UI. The `connected` flag includes the connection attempt. On focus loss, call `setForeground(false)`. On teardown, call `disconnect()`. For audio routing and host PTT ownership, see [Android integration](#android-integration).
+
+## iOS app quick start
+
+Pin the canonical checkout under your project and add the local `ios` directory as a Swift package in Xcode. A local checkout of the iOS package-root branch can be added at its root. The package product and import are both `MidlandPTT`. Set an iOS 16 or later deployment target. Add a user-facing `NSBluetoothAlwaysUsageDescription` to the host's Info.plist. Add `NSMicrophoneUsageDescription` if the host uses microphone capture or runs the HFP record/playback diagnostic.
+
+This SwiftUI view displays nearby candidates and registration or pairing status. Present it as a screen that owns the diagnostic connection.
+
+```swift
+import Foundation
+import SwiftUI
+import MidlandPTT
+
+struct MidlandDiagnosticView: View {
+    @StateObject private var midland = MidlandBluetooth()
+    @Environment(\.scenePhase) private var scenePhase
+
+    var body: some View {
+        List {
+            Button("Scan for Dual Mike") { midland.scan() }
+            ForEach(midland.devices) { device in
+                Button(device.name) { midland.connect(device.id) }
+            }
+            Button("Disconnect") { midland.disconnect() }
+            Text(midland.status)
+            if let status = midland.registrationStatus {
+                Text(String(format: "GAIA status 0x%02X", Int(status)))
+            }
+            if midland.verified {
+                Text("PTT press and release observed")
+            }
+        }
+        .onDisappear { midland.disconnect() }
+        .onChange(of: scenePhase) { phase in
+            if phase != .active { midland.disconnect() }
+        }
+    }
+}
+```
+
+Use this sample with the registration guard revision in [draft PR #2](https://github.com/Craig-M-M9XDT/M9XDT-MidlandPTT/pull/2) or a later revision that includes it. That revision adds the public `registrationStatus` property. On the tested HW 2.0 / firmware 1.1.5 unit, iOS received status `0x07` and no usable GAIA notification stream. Treat it as a diagnostic result. The device can appear independently as an audio route. See [iOS integration](#ios-integration) for the host's responsibilities.
+
 ## Protocol reference
 The transport differences were independently implemented using static analysis of CBTalk Android 2.3.3 and iOS 2.1.8 application binaries. Values below are reconstructed test vectors, not live packet captures.
 

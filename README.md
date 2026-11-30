@@ -6,7 +6,7 @@ Independent Midland Dual Mike Bluetooth PTT and audio integration for Android an
 
 ## Developer packages
 
-Read the [complete developer integration guide](DEVELOPER-GUIDE.md) for the wire protocol, source entry points, host integration and testing requirements.
+Start with the [Android app quick start](DEVELOPER-GUIDE.md#android-app-quick-start) or the [iOS app quick start](DEVELOPER-GUIDE.md#ios-app-quick-start). Read the [complete developer integration guide](DEVELOPER-GUIDE.md) for the wire protocol, source entry points, host integration and testing requirements.
 
 Direct branches: [Android](https://github.com/Craig-M-M9XDT/M9XDT-MidlandPTT/tree/android) · [iOS](https://github.com/Craig-M-M9XDT/M9XDT-MidlandPTT/tree/ios).
 
