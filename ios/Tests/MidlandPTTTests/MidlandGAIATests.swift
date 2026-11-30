@@ -7,6 +7,14 @@ import Foundation
 final class MidlandGAIATests: XCTestCase {
     func frame(_ event: UInt8) -> Data { Data([0,10,64,3,11,64,event]) }
     func testSubscribe() { XCTAssertEqual(MidlandGAIA.subscribe, Data([0,10,64,1,11])) }
+    func testRegistrationAcknowledgement() {
+        XCTAssertEqual(MidlandGAIA.registrationAcknowledgement(Data([0,10,192,1,7])), 7)
+        XCTAssertEqual(MidlandGAIA.registrationAcknowledgement(Data([0,10,192,1,0,11])), 0)
+        XCTAssertNil(MidlandGAIA.registrationAcknowledgement(Data([0,10,192,1])))
+        XCTAssertNil(MidlandGAIA.registrationAcknowledgement(Data([0,9,192,1,0])))
+        XCTAssertNil(MidlandGAIA.registrationAcknowledgement(MidlandGAIA.subscribe))
+        XCTAssertNil(MidlandGAIA.registrationAcknowledgement(frame(0x72)))
+    }
     func testNormal() {
         XCTAssertEqual(MidlandGAIA.edge(frame(0x72)), .down)
         XCTAssertEqual(MidlandGAIA.edge(frame(0x73)), .up)
