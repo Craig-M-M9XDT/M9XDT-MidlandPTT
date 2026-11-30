@@ -36,7 +36,7 @@ public final class MidlandBluetooth: NSObject, ObservableObject, CBCentralManage
     private var notificationChannels:[CBCharacteristic] = []
     private var registrationSent=false
     @Published public private(set) var registrationStatus: UInt8?
-    private var registrationRejected = false
+    private var registrationGate = RegistrationGate()
     private var pollChannels:[CBCharacteristic]=[]
     private var pollTimer:Timer?
     private var pollInFlight:CBCharacteristic?
@@ -71,7 +71,7 @@ public final class MidlandBluetooth: NSObject, ObservableObject, CBCentralManage
     public func connect(_ id: UUID) {
         guard let target = discovered[id], peripheral == nil, central?.state == .poweredOn else { return }
         central?.stopScan()
-        characteristicReport=[];lastPacket="—";readCount=0;pollPairDetected=false;registrationStatus=nil;registrationRejected=false
+        characteristicReport=[];lastPacket="—";readCount=0;pollPairDetected=false;registrationStatus=nil;registrationGate=RegistrationGate()
         peripheral = target
         target.delegate = self
         status = "Connecting to " + (target.name ?? "accessory")
@@ -108,7 +108,7 @@ public final class MidlandBluetooth: NSObject, ObservableObject, CBCentralManage
         pending = []
         subscriptionStarted = false
         registrationSent=false
-        registrationStatus=nil;registrationRejected=false
+        registrationStatus=nil;registrationGate=RegistrationGate()
         notificationChannels=[]
         pollTimer?.invalidate();pollTimer=nil;pollInFlight=nil;pollChannels=[];pollIndex=0;lastRead=[:];pollDown=[];pollPairDetected=false
         remainingServices=[]
@@ -225,6 +225,7 @@ public final class MidlandBluetooth: NSObject, ObservableObject, CBCentralManage
             status="Waiting for GAIA write capacity";return
         }
         registrationSent=true
+        registrationGate.begin()
         peripheral.writeValue(MidlandGAIA.subscribe,for:c,type:type)
         if type == .withoutResponse { finishRegistration() }
     }
@@ -233,14 +234,15 @@ public final class MidlandBluetooth: NSObject, ObservableObject, CBCentralManage
     }
     private func finishRegistration(){
         timeout?.cancel();connected=true
+        registrationGate.completeTransport()
         if notificationChannels.isEmpty {
             status="Registration sent — polling read characteristics (diagnostic only)"
             pollTimer?.invalidate()
             pollTimer=Timer.scheduledTimer(withTimeInterval:0.075,repeats:true){[weak self] _ in self?.pollTick()}
             pollTick()
-        } else if registrationRejected {
+        } else if registrationGate.rejection != nil {
             status="GAIA registration rejected — diagnostic only"
-        } else if registrationStatus == 0 {
+        } else if registrationGate.canEmitEdges {
             status="GAIA registration accepted — test PTT"
         } else {status="Registration sent — awaiting GAIA acknowledgement"}
     }
@@ -286,14 +288,14 @@ public final class MidlandBluetooth: NSObject, ObservableObject, CBCentralManage
     }
     private func observeRegistrationAck(_ ack: UInt8, diagnostic: Bool) {
         guard registrationSent else { return }
-        registrationStatus = ack
+        registrationGate.observe(ack, fromNotification: !diagnostic)
+        registrationStatus = registrationGate.rejection ?? ack
         characteristicReport.append(String(format: "GAIA registration ACK status 0x%02X", ack))
         if ack != 0 {
-            registrationRejected = true
             invalidate()
             verified = false
             status = String(format: "GAIA registration rejected (0x%02X) — diagnostic only", ack)
-        } else if !registrationRejected {
+        } else if registrationGate.rejection == nil {
             status = diagnostic ? "GAIA registration accepted — diagnostic only" : "GAIA registration accepted — test PTT"
         }
     }
@@ -311,7 +313,7 @@ public final class MidlandBluetooth: NSObject, ObservableObject, CBCentralManage
         }
         // A notification may arrive before the ATT completion callback.
         // No PTT callback until both transport completion and accepted GAIA ACK.
-        guard connected, registrationStatus == 0, !registrationRejected,
+        guard connected, registrationGate.canEmitEdges,
               let edge = MidlandGAIA.edge(value, reversed: reversed) else { return }
         switch edge {
         case .down:
