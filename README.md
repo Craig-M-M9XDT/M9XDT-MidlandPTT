@@ -11,4 +11,4 @@ For proprietary distribution request separate permission. GPL alone does not all
 
 ## Physical device discovery update
 
-See [hardware findings](HARDWARE-FINDINGS.md). One tested DUALMIKE advertises read/write GAIA characteristics, not notifications. The new read-polling fallback is diagnostic-only; do not use its pressed or pollPairDetected state for RF PTT. Only the notification path exposes live edge callbacks. Hardware event validation remains pending.
+See [hardware findings](HARDWARE-FINDINGS.md). One tested DUALMIKE advertises read/write GAIA characteristics, not notifications. The new read-polling fallback is diagnostic-only; do not use its pressed or pollPairDetected state for RF PTT. The notification path requires a zero registrationStatus and completed transport write before forwarding edges. A nonzero registration status blocks edges until reconnect. Hardware event validation remains pending.
