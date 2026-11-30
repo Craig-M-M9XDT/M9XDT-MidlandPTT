@@ -15,6 +15,53 @@ final class MidlandGAIATests: XCTestCase {
         XCTAssertNil(MidlandGAIA.registrationAcknowledgement(MidlandGAIA.subscribe))
         XCTAssertNil(MidlandGAIA.registrationAcknowledgement(frame(0x72)))
     }
+    func testRegistrationGateRequiresTransportAndNotificationAck() {
+        var gate = RegistrationGate()
+        gate.observe(0, fromNotification: true)
+        XCTAssertFalse(gate.canEmitEdges)
+        gate.begin()
+        gate.observe(0, fromNotification: true)
+        XCTAssertFalse(gate.canEmitEdges)
+        gate.completeTransport()
+        XCTAssertTrue(gate.canEmitEdges)
+    }
+    func testRegistrationGateMissingOrPolledAck() {
+        var gate = RegistrationGate()
+        gate.begin()
+        gate.completeTransport()
+        XCTAssertFalse(gate.canEmitEdges)
+        gate.observe(0, fromNotification: false)
+        XCTAssertFalse(gate.canEmitEdges)
+        gate.observe(0, fromNotification: true)
+        XCTAssertTrue(gate.canEmitEdges)
+    }
+    func testRegistrationRejectionIsStickyUntilNewSession() {
+        var gate = RegistrationGate()
+        gate.begin()
+        gate.completeTransport()
+        gate.observe(0, fromNotification: true)
+        XCTAssertTrue(gate.canEmitEdges)
+        gate.observe(7, fromNotification: false)
+        XCTAssertFalse(gate.canEmitEdges)
+        gate.observe(0, fromNotification: true)
+        XCTAssertEqual(gate.rejection, 7)
+        XCTAssertFalse(gate.canEmitEdges)
+        gate.begin()
+        XCTAssertNil(gate.rejection)
+        XCTAssertFalse(gate.canEmitEdges)
+        gate.completeTransport()
+        gate.observe(0, fromNotification: true)
+        XCTAssertTrue(gate.canEmitEdges)
+    }
+    func testRejectedRegistrationCannotBeRescuedByLateAck() {
+        var gate = RegistrationGate()
+        gate.begin()
+        gate.observe(7, fromNotification: true)
+        gate.completeTransport()
+        gate.observe(0, fromNotification: true)
+        XCTAssertFalse(gate.canEmitEdges)
+        XCTAssertEqual(gate.rejection, 7)
+    }
     func testNormal() {
         XCTAssertEqual(MidlandGAIA.edge(frame(0x72)), .down)
         XCTAssertEqual(MidlandGAIA.edge(frame(0x73)), .up)
