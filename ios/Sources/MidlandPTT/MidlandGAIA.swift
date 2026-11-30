@@ -30,3 +30,32 @@ public enum MidlandGAIA {
         }
     }
 }
+
+ 
+/// Per-connection state. Polling can report failure but cannot authorize events.
+struct RegistrationGate {
+    private(set) var started = false
+    private(set) var transportReady = false
+    private(set) var notificationAccepted = false
+    private(set) var rejection: UInt8?
+    var canEmitEdges: Bool {
+        started && transportReady && notificationAccepted && rejection == nil
+    }
+    mutating func begin() {
+        self = RegistrationGate()
+        started = true
+    }
+    mutating func completeTransport() {
+        guard started else { return }
+        transportReady = true
+    }
+    mutating func observe(_ status: UInt8, fromNotification: Bool) {
+        guard started else { return }
+        if status != 0 {
+            if rejection == nil { rejection = status }
+            notificationAccepted = false
+        } else if fromNotification && rejection == nil {
+            notificationAccepted = true
+        }
+    }
+}
