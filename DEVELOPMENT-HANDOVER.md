@@ -12,3 +12,6 @@ Retrieve original owner-supplied CBTalk Android 2.3.3 APK and iOS 2.1.8 IPA if n
 
 ## Acceptance criteria
 Build/test exact commit on both platforms. Verify physical press and release repeatedly, including short/long holds, lost link, route changes, reconnect, and missed release. No live TX exposure until this evidence exists; host owns server interlocks. Log exact firmware/HW, transport, ACK and packet evidence with limitations. Retain GPL and attribution. No unsupported compatibility claims or release claims. Update developer guide and consumer handover after each verified result.
+
+## 30 November 2026 follow-up
+Draft PR [#3](https://github.com/Craig-M-M9XDT/M9XDT-MidlandPTT/pull/3) contains tested ACK parser and registration gate; commit a87e2d954ad1ebc250d479275f1bfbea95ef6e3c passed all nine Swift tests and iOS simulator compilation in [run 46404836304](https://github.com/Craig-M-M9XDT/M9XDT-MidlandPTT/actions/runs/46404836304). Not merged; hardware rejection remains unresolved. [PROTOCOL-NOTES.md](PROTOCOL-NOTES.md) is the current reviewer-facing reference for both platforms. Original app archives were located in the owner's ChatGPT file library; no new binary analysis result yet. Android and iOS package branches unchanged.
