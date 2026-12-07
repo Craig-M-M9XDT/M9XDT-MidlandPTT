@@ -22,12 +22,31 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - run: gradle -p android :midland:testDebugUnitTest :midland:assembleDebug
+      - run: gradle -p android :midland:testDebugUnitTest :midland:assembleDebug :n60probe:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: M9XDT-MidlandPTT-Android
           path: |
             android/midland/build/outputs/aar/*.aar
+            LICENSE
+            COPYRIGHT.md
+          if-no-files-found: error
+      - name: Verify Android 7 diagnostic APK
+        run: |
+          APK=android/n60probe/build/outputs/apk/debug/n60probe-debug.apk
+          test -f "$APK"
+          BT=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          test -n "$BT"
+          "$BT" verify --verbose "$APK"
+          "${BT%/*}/aapt" dump badging "$APK" | grep -F "sdkVersion:'24'"
+          cp "$APK" M9XDT-N60-PTT-Probe.apk
+          sha256sum M9XDT-N60-PTT-Probe.apk > M9XDT-N60-PTT-Probe.apk.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: M9XDT-N60-PTT-Probe
+          path: |
+            M9XDT-N60-PTT-Probe.apk
+            M9XDT-N60-PTT-Probe.apk.sha256
             LICENSE
             COPYRIGHT.md
           if-no-files-found: error
