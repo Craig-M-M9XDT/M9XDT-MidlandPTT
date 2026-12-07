@@ -29,3 +29,7 @@ Independent project; not endorsed by Midland or RemoteHams. See the platform REA
 ## Codex development
 
 Start with [AGENTS.md](AGENTS.md) and [DEVELOPMENT-HANDOVER.md](DEVELOPMENT-HANDOVER.md).
+
+## Universal PTT (experimental)
+
+See [Android universal PTT diagnostics](android/UNIVERSAL-PTT.md) for the first diagnostic-only multi-protocol layer. No new live TX support or hardware compatibility is claimed.
